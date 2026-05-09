@@ -7,8 +7,6 @@ const SESSION_ID = "wa-session";
 const QR_IMAGE_PATH = path.join(__dirname, "../../data/qr.png");
 const DB_PATH = path.join(__dirname, "../../data/wa_credentials/database.db");
 
-let isConnected = false;
-
 async function main() {
   console.log("Iniciando WhatsApp con sesión persistente...\n");
 
@@ -20,13 +18,11 @@ async function main() {
       console.log(`[${SESSION_ID}] Intentando conectar...`);
     },
     onConnected: (sessionId: string) => {
-      isConnected = true;
       console.log(`\n[${sessionId}] ✅ CONECTADO EXITOSAMENTE.`);
       console.log("La sesión se ha guardado. No será necesario escanear el QR en futuros reinicios a menos que cierres sesión en el teléfono.\n");
     },
     onDisconnected: (sessionId: string) => {
       console.log(`[${sessionId}] ❌ Desconectado. La librería intentará reconectar automáticamente.`);
-      isConnected = false;
     },
     onMessageReceived: (msg: any) => {
       const texto = msg.message?.conversation || msg.message?.extendedTextMessage?.text || "";
@@ -40,9 +36,6 @@ async function main() {
     await whatsapp.startSession(SESSION_ID, {
       printQR: false,
       onQRUpdated: async (qr: string) => {
-        if (isConnected) {
-          console.log("⚠️ Se ha solicitado un nuevo QR a pesar de estar conectado. La sesión podría haberse invalidado.");
-        }
         console.log(`🔄 Nuevo QR recibido para la sesión [${SESSION_ID}]. Guardando imagen...`);
         try {
           const buffer = await QRCode.toBuffer(qr);
@@ -53,7 +46,6 @@ async function main() {
         }
       },
     });
-
     console.log("Sesión iniciada. Esperando eventos...");
 
   } catch (error: any) {

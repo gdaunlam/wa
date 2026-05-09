@@ -15,7 +15,7 @@ El usuario质疑ó estas decisiones y solicitó revisión.
 
 ### 1. La sesión se regenera automáticamente
 
-Revisando `src/Socket/index.ts`:
+Revisando `src/utils/wa-multi-session/Whatsapp/Whatsapp.ts`:
 - La librería emite `onQRUpdated` cuando el QR expira o necesita refresh
 - **No es necesario forzar un reinicio ni borrar la sesión**
 
@@ -32,15 +32,17 @@ if (update.qr) {
 ### 2. Borrar la sesión es una acción destructiva
 
 ```typescript
-export const deleteSession = async (sessionId: string) => {
-  const session = getSession(sessionId);
+async deleteSession(sessionId: string) {
+  const session = await this.getSessionById(sessionId);
   try {
     await session?.sock.logout();
-    await session?.store.deleteCreds();
+    await session?.store.clearCreds();
   } catch (error) {}
   session?.sock.end(undefined);
-  sessions.delete(sessionId);
-};
+  this.sessions.delete(sessionId);
+  this.retryCount.delete(sessionId);
+  this.reconnecting.delete(sessionId);
+}
 ```
 
 **Problemas de borrar sesión:**
@@ -96,5 +98,5 @@ export const deleteSession = async (sessionId: string) => {
 ## Fuente de verdad
 
 - Repositorio: https://github.com/mimamch/wa-multi-session
-- Código de sesión: `src/Socket/index.ts`
+- Código de sesión: `src/utils/wa-multi-session/Whatsapp/Whatsapp.ts`
 - La librería está basada en Baileys (https://github.com/WhiskeySockets/Baileys)

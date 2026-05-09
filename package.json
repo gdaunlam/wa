@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "main": "src/app/connect.ts",
   "scripts": {
-    "dev": "nodemon --exec ts-node src/app/connect.ts",
-    "connect": "ts-node src/app/connect.ts",
+    "dev": "nodemon --exec tsx src/app/connect.ts",
+    "connect": "tsx src/app/connect.ts",
     "build": "tsc",
     "start": "node dist/app/connect.js",
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -30,6 +30,7 @@
   "devDependencies": {
     "@types/mime": "^3.0.1",
     "@types/node": "^20.11.0",
-    "@types/qrcode": "^1.5.6"
+    "@types/qrcode": "^1.5.6",
+    "tsx": "^4.21.0"
   }
 }

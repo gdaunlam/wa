@@ -1,5 +1,4 @@
 import makeWASocket, {
-  AuthenticationCreds,
   Browsers,
   DisconnectReason,
   fetchLatestBaileysVersion,
@@ -8,6 +7,7 @@ import makeWASocket, {
   SignalDataTypeMap,
   WASocket,
 } from "baileys";
+import { AuthenticationCreds } from "@whiskeysockets/baileys";
 import { Adapter } from "../Adapter/Adapter";
 import QRCode from "qrcode";
 import {
@@ -52,14 +52,8 @@ export class Whatsapp {
     this.adapter = props.adapter;
     this.P = pino({ level: props.debugLevel || "silent" });
 
-    /**
-     * Apply callbacks
-     */
     this.applyCallbacks(props);
 
-    /**
-     * Load existing sessions from adapter
-     */
     if (props.autoLoad ?? true) {
       this.load();
     }
@@ -69,6 +63,7 @@ export class Whatsapp {
 
   private callback = new Map<string, Function>();
   private retryCount = new Map<string, number>();
+  private reconnecting = new Set<string>();
 
   async getSessionsIds(): Promise<string[]> {
     return Array.from(this.sessions.keys());
@@ -151,9 +146,6 @@ export class Whatsapp {
     };
   };
 
-  /**
-   * Start a new Whatsapp Session
-   */
   async startSession(
     sessionId: string,
     options: StartSessionParams = { printQR: true }
@@ -212,14 +204,21 @@ export class Whatsapp {
                 shouldRetry = true;
               }
               if (shouldRetry) {
+                if (this.reconnecting.has(sessionId)) {
+                  return;
+                }
+                this.reconnecting.add(sessionId);
                 retryAttempt++;
                 this.retryCount.set(sessionId, retryAttempt);
+                const oldSock = this.sessions.get(sessionId)?.sock;
+                oldSock?.end();
                 startSocket();
               } else {
                 const session = this.sessions.get(sessionId);
                 if (session)
                   this.sessions.get(sessionId).status = "disconnected";
                 this.retryCount.delete(sessionId);
+                this.reconnecting.delete(sessionId);
                 this.deleteSession(sessionId);
                 this.callback.get(CALLBACK_KEY.ON_DISCONNECTED)?.(sessionId);
                 options.onDisconnected?.();
@@ -227,6 +226,7 @@ export class Whatsapp {
             }
             if (connection == "open") {
               this.retryCount.delete(sessionId);
+              this.reconnecting.delete(sessionId);
               this.callback.get(CALLBACK_KEY.ON_CONNECTED)?.(sessionId);
               const session = this.sessions.get(sessionId);
               if (session) this.sessions.get(sessionId).status = "connected";
@@ -252,7 +252,6 @@ export class Whatsapp {
             const msg = events["messages.upsert"]
               .messages?.[0] as unknown as MessageReceived;
             if (msg?.message?.protocolMessage) {
-              // ignore history sync messages
               return;
             }
             msg.sessionId = sessionId;
@@ -268,6 +267,8 @@ export class Whatsapp {
         });
         return sock;
       } catch (error) {
+        sock.end();
+        this.sessions.delete(sessionId);
         return sock;
       }
     };
@@ -278,11 +279,6 @@ export class Whatsapp {
     }
   }
 
-  /**
-   * Start a session using Phone Number Pairing Code (Beta)
-   * This function is separated to ensure stability and independent logic from QR flow
-   * @beta This function is currently in beta testing
-   */
   async startSessionWithPairingCode(
     sessionId: string,
     options: StartSessionWithPairingCodeParams
@@ -322,15 +318,13 @@ export class Whatsapp {
               });
             }
 
-            // Handle pairing code request if not registered
             if (
               !sock.authState.creds.registered &&
               (connection === "connecting" || !!update.qr) &&
               !isPairingCodeRequested
             ) {
-              isPairingCodeRequested = true; // Prevents race conditions / multiple requests
+              isPairingCodeRequested = true;
 
-              // Add delay to ensure connection is stable before requesting code
               await createDelay(2000);
 
               try {
@@ -342,7 +336,7 @@ export class Whatsapp {
                 options.onPairingCode?.(code);
               } catch (error) {
                 console.log("Error Requesting Pairing Code", error);
-                isPairingCodeRequested = false; // Reset flag to allow retry on error
+                isPairingCodeRequested = false;
               }
             }
 
@@ -360,14 +354,21 @@ export class Whatsapp {
                 shouldRetry = true;
               }
               if (shouldRetry) {
+                if (this.reconnecting.has(sessionId)) {
+                  return;
+                }
+                this.reconnecting.add(sessionId);
                 retryAttempt++;
                 this.retryCount.set(sessionId, retryAttempt);
+                const oldSock = this.sessions.get(sessionId)?.sock;
+                oldSock?.end();
                 startSocket();
               } else {
                 const session = this.sessions.get(sessionId);
                 if (session)
                   this.sessions.get(sessionId).status = "disconnected";
                 this.retryCount.delete(sessionId);
+                this.reconnecting.delete(sessionId);
                 this.deleteSession(sessionId);
                 this.callback.get(CALLBACK_KEY.ON_DISCONNECTED)?.(sessionId);
                 options.onDisconnected?.();
@@ -375,6 +376,7 @@ export class Whatsapp {
             }
             if (connection == "open") {
               this.retryCount.delete(sessionId);
+              this.reconnecting.delete(sessionId);
               this.callback.get(CALLBACK_KEY.ON_CONNECTED)?.(sessionId);
               const session = this.sessions.get(sessionId);
               if (session) this.sessions.get(sessionId).status = "connected";
@@ -400,7 +402,6 @@ export class Whatsapp {
             const msg = events["messages.upsert"]
               .messages?.[0] as unknown as MessageReceived;
             if (msg?.message?.protocolMessage) {
-              // ignore history sync messages
               return;
             }
             msg.sessionId = sessionId;
@@ -416,6 +417,8 @@ export class Whatsapp {
         });
         return sock;
       } catch (error) {
+        sock.end();
+        this.sessions.delete(sessionId);
         return sock;
       }
     };
@@ -426,9 +429,6 @@ export class Whatsapp {
     }
   }
 
-  /**
-   * Delete or Logout Whatsapp Session
-   */
   async deleteSession(sessionId: string) {
     const session = await this.getSessionById(sessionId);
     try {
@@ -437,11 +437,10 @@ export class Whatsapp {
     } catch (error) {}
     session?.sock.end(undefined);
     this.sessions.delete(sessionId);
+    this.retryCount.delete(sessionId);
+    this.reconnecting.delete(sessionId);
   }
 
-  /**
-   * Register callback for various events
-   */
   private applyCallbacks(props: WhatsappConstructorProps) {
     if (props.onConnecting) {
       this.callback.set(CALLBACK_KEY.ON_CONNECTING, props.onConnecting);
@@ -467,19 +466,12 @@ export class Whatsapp {
         props.onMessageReceived
       );
     }
-    if (props.onQRUpdated) {
-      this.callback.set(CALLBACK_KEY.ON_QR, props.onQRUpdated);
-    }
   }
 
-  /**
-   * Load sessions from adapter
-   */
   async load() {
     try {
       const sessionIds = (await this.adapter.listSessions?.()) || [];
       for (const sessionId of sessionIds) {
-        // check if session is already running
         if (await this.isSessionExistAndRunning(sessionId)) {
           continue;
         }
@@ -491,27 +483,6 @@ export class Whatsapp {
     }
   }
 
-  /**
-   *
-   *
-   *
-   *
-   *
-   *
-   *
-   * Messaging functions
-   *
-   *
-   *
-   *
-   *
-   *
-   *
-   */
-
-  /**
-   * Send Text Message
-   */
   sendText = async (props: SendMessageTypes & { text: string }) => {
     const session = await this.getSessionByIdReadyOrThrow(props.sessionId);
     const to = phoneToJid({ to: props.to, isGroup: props.isGroup });
@@ -528,9 +499,6 @@ export class Whatsapp {
     );
   };
 
-  /**
-   * Send Image Message
-   */
   sendImage = async (props: SendMediaTypes) => {
     const session = await this.getSessionByIdReadyOrThrow(props.sessionId);
     const to = phoneToJid({ to: props.to, isGroup: props.isGroup });
@@ -552,9 +520,6 @@ export class Whatsapp {
     );
   };
 
-  /**
-   * Send Video Message
-   */
   sendVideo = async (props: SendMediaTypes) => {
     const session = await this.getSessionByIdReadyOrThrow(props.sessionId);
     const to = phoneToJid({ to: props.to, isGroup: props.isGroup });
@@ -576,9 +541,6 @@ export class Whatsapp {
     );
   };
 
-  /**
-   * Send Document Message
-   */
   sendDocument = async (props: SendMediaTypes & { filename: string }) => {
     const session = await this.getSessionByIdReadyOrThrow(props.sessionId);
     const to = phoneToJid({ to: props.to, isGroup: props.isGroup });
@@ -611,9 +573,6 @@ export class Whatsapp {
     );
   };
 
-  /**
-   * Send Audio Message
-   */
   sendAudio = async (
     props: Omit<SendMediaTypes, "text"> & {
       asVoiceNote?: boolean;
@@ -643,9 +602,6 @@ export class Whatsapp {
     );
   };
 
-  /**
-   * Send Sticker Message
-   */
   sendSticker = async (props: Omit<SendMediaTypes, "text">) => {
     const session = await this.getSessionByIdReadyOrThrow(props.sessionId);
     const to = phoneToJid({ to: props.to, isGroup: props.isGroup });
@@ -670,9 +626,6 @@ export class Whatsapp {
     );
   };
 
-  /**
-   * Send Polling Message
-   */
   sendPoll = async (props: SendPollTypes) => {
     const session = await this.getSessionByIdReadyOrThrow(props.sessionId);
     const to = phoneToJid({ to: props.to, isGroup: props.isGroup });
@@ -690,9 +643,6 @@ export class Whatsapp {
     });
   };
 
-  /**
-   * Send Typing Indicator
-   */
   sendTypingIndicator = async (props: SendTypingTypes) => {
     const session = await this.getSessionByIdReadyOrThrow(props.sessionId);
     const to = phoneToJid({ to: props.to, isGroup: props.isGroup });
@@ -702,18 +652,12 @@ export class Whatsapp {
     await session.sock.sendPresenceUpdate("available", to);
   };
 
-  /**
-   * Mark Message as Read
-   */
   readMessage = async (props: SendReadTypes) => {
     const session = await this.getSessionByIdReadyOrThrow(props.sessionId);
 
     await session.sock.readMessages([props.key]);
   };
 
-  /**
-   * Get Profile Information
-   */
   async getProfile(props: GetProfileInfoProps) {
     const session = await this.getSessionByIdReadyOrThrow(props.sessionId);
 
@@ -730,9 +674,6 @@ export class Whatsapp {
     };
   }
 
-  /**
-   * Check is user or group exist
-   */
   async isExist(props: SendMessageTypes): Promise<boolean> {
     try {
       const session = await this.getSessionByIdReadyOrThrow(props.sessionId);
