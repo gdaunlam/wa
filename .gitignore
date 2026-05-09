@@ -1,3 +1,6 @@
-node_modules
-.playwright-mcp
-wa_credentials
+node_modules/
+.npmrc
+dist/
+wa_credentials/
+test/
+src/test/

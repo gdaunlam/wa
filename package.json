@@ -1,8 +1,12 @@
 {
   "name": "scripts",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "src/app/connect.ts",
   "scripts": {
+    "dev": "nodemon --exec ts-node src/app/connect.ts",
+    "connect": "ts-node src/app/connect.ts",
+    "build": "tsc",
+    "start": "node dist/app/connect.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -10,7 +14,22 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@hapi/boom": "^10.0.1",
+    "baileys": "7.0.0-rc.6",
+    "link-preview-js": "^3.0.14",
+    "mime": "^3.0.0",
+    "nodemon": "^3.1.0",
+    "pino": "^9.5.0",
     "qrcode": "^1.5.4",
-    "wa-multi-session": "^4.3.0"
+    "redis": "^5.12.1",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^5.1.7",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.2"
+  },
+  "devDependencies": {
+    "@types/mime": "^3.0.1",
+    "@types/node": "^20.11.0",
+    "@types/qrcode": "^1.5.6"
   }
 }

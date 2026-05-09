@@ -1,0 +1,25 @@
+{
+  "exclude": ["src/test/*", "dist/*", "node_modules/*"],
+  "compilerOptions": {
+    "target": "ES6",
+    "module": "CommonJS",
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "noImplicitAny": true,
+    "skipLibCheck": true,
+    "strictNullChecks": false,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "baseUrl": "./src",
+    "paths": {
+      "wa-multi-session": ["utils/wa-multi-session"],
+      "wa-multi-session/*": ["utils/wa-multi-session/*"]
+    }
+  }
+}

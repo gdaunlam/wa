@@ -154,5 +154,5 @@ Antes de commit/cambiar cualquier script, verificar:
 
 - Repo: https://github.com/mimamch/wa-multi-session
 - Basado en: Baileys (https://github.com/WhiskeySockets/Baileys)
-- Fuente de verdad para comportamiento de sesión: `src/Socket/index.ts`
+- Fuente de verdad para comportamiento de sesión: `src/utils/wa-multi-session/Socket/index.ts`
 - Transcripción del análisis: [DOCS/transcripcion-deepseek.md](./DOCS/transcripcion-deepseek.md)
