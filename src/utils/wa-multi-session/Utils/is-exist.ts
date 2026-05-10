@@ -2,7 +2,8 @@ import { SendMessageTypes } from "../Types/send";
 import { phoneToJid } from "./phone-to-jid";
 
 interface IsExistSession {
-  sock: { onWhatsApp: (jid: string) => Promise<any[]>; groupMetadata: (jid: string) => Promise<{ id: string }> };
+  onWhatsApp: (jid: string) => Promise<{ exists: boolean }[]>;
+  groupMetadata: (_jid: string) => Promise<{ id: string }>;
 }
 
 export const isExist = async (
@@ -12,7 +13,7 @@ export const isExist = async (
   if (!session) throw new Error("Session not found");
   const receiver = phoneToJid({ to, isGroup });
   if (!isGroup) {
-    return Boolean((await session.sock.onWhatsApp(receiver))?.[0]?.exists);
+    return Boolean((await session.onWhatsApp(receiver))?.[0]?.exists);
   }
-  return Boolean((await session.sock.groupMetadata(receiver)).id);
+  return Boolean((await session.groupMetadata(receiver)).id);
 };

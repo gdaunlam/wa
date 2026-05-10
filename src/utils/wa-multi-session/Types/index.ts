@@ -1,4 +1,4 @@
-import { WAMessageUpdate, WAMessage } from "baileys";
+import { WAMessage } from "baileys";
 import { LegacyStore } from "./LegacyStore";
 
 export interface MessageReceived extends WAMessage {

@@ -4,7 +4,12 @@ import { SendMessageTypes, SendMediaTypes, SendTypingTypes, SendPollTypes } from
 import mime from "mime";
 
 export class Sender {
-  constructor(private sessionManager: SessionManager) {}
+
+  private sessionManager: SessionManager;
+
+  constructor(sessionManager: SessionManager) {
+    this.sessionManager = sessionManager;
+  }
 
   async sendText(props: SendMessageTypes & { text: string }) {
     const session = await this.sessionManager.getSessionByIdReadyOrThrow(props.sessionId);

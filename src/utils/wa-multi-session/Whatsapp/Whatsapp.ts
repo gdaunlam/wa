@@ -1,4 +1,4 @@
-import { StartSessionParams, StartSessionWithPairingCodeParams } from "../Types";
+import { StartSessionParams, StartSessionWithPairingCodeParams, SendMessageTypes, SendMediaTypes, SendTypingTypes, SendPollTypes } from "../Types";
 import { SessionManager } from "../Session/SessionManager";
 import { Sender } from "../Send/Sender";
 import { ProfileService } from "../Profile/ProfileService";
@@ -10,13 +10,13 @@ export type WhatsappConstructorProps = {
   adapter: Adapter;
   autoLoad?: boolean;
   debugLevel?: LevelWithSilentOrString;
-  onConnecting?: (sessionId: string) => any;
-  onConnected?: (sessionId: string) => any;
-  onDisconnected?: (sessionId: string) => any;
+  onConnecting?: (_sessionId: string) => unknown;
+  onConnected?: (_sessionId: string) => unknown;
+  onDisconnected?: (_sessionId: string) => unknown;
   onPairingCode?: (sessionId: string, code: string) => void;
-  onMessageUpdated?: (data: MessageUpdated) => any;
-  onMessageReceived?: (msg: MessageReceived) => any;
-  onQRUpdated?: (qr: string) => any;
+  onMessageUpdated?: (data: MessageUpdated) => unknown;
+  onMessageReceived?: (msg: MessageReceived) => unknown;
+  onQRUpdated?: (_qr: string) => unknown;
 };
 
 export class WhatsApp {
@@ -61,16 +61,16 @@ export class WhatsApp {
     return this.sessionManager.load();
   }
 
-  sendText = (props: any) => this.sender.sendText(props);
-  sendImage = (props: any) => this.sender.sendImage(props);
-  sendVideo = (props: any) => this.sender.sendVideo(props);
-  sendDocument = (props: any) => this.sender.sendDocument(props);
-  sendAudio = (props: any) => this.sender.sendAudio(props);
-  sendSticker = (props: any) => this.sender.sendSticker(props);
-  sendPoll = (props: any) => this.sender.sendPoll(props);
-  sendTypingIndicator = (props: any) => this.sender.sendTypingIndicator(props);
+  sendText = (props: SendMessageTypes) => this.sender.sendText(props);
+  sendImage = (props: SendMediaTypes) => this.sender.sendImage(props);
+  sendVideo = (props: SendMediaTypes) => this.sender.sendVideo(props);
+  sendDocument = (props: SendMediaTypes) => this.sender.sendDocument(props);
+  sendAudio = (props: SendMediaTypes) => this.sender.sendAudio(props);
+  sendSticker = (props: SendMediaTypes) => this.sender.sendSticker(props);
+  sendPoll = (props: SendPollTypes) => this.sender.sendPoll(props);
+  sendTypingIndicator = (props: SendTypingTypes) => this.sender.sendTypingIndicator(props);
 
-  getProfile = (props: any) => this.profileService.getProfile(props);
-  isExist = (props: any) => this.profileService.isExist(props);
-  readMessage = (props: any) => this.profileService.readMessage(props);
+  getProfile = (props: { sessionId: string; target: string }) => this.profileService.getProfile(props);
+  isExist = (props: SendMessageTypes) => this.profileService.isExist(props);
+  readMessage = (props: { sessionId: string; key: import("baileys").proto.IMessageKey }) => this.profileService.readMessage(props);
 }

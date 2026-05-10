@@ -3,6 +3,7 @@ import { SQLiteAdapter } from "../utils/wa-multi-session/Adapter/SqliteAdapter";
 import QRCode from "qrcode";
 import fs from "fs";
 import path from "path";
+import { MessageReceived } from "../utils/wa-multi-session/Types";
 
 const SESSION_ID = "wa-session";
 const QR_IMAGE_PATH = path.join(__dirname, "../../data/qr.png");
@@ -25,7 +26,7 @@ async function main() {
     onDisconnected: (sessionId: string) => {
       console.log(`[${sessionId}] ❌ Desconectado. La librería intentará reconectar automáticamente.`);
     },
-    onMessageReceived: (msg: any) => {
+    onMessageReceived: (msg: MessageReceived) => {
       const texto = msg.message?.conversation || msg.message?.extendedTextMessage?.text || "";
       if (texto) {
         console.log(`📩 Mensaje de ${msg.key.remoteJid}: ${texto.substring(0, 50)}`);
@@ -42,16 +43,18 @@ async function main() {
           const buffer = await QRCode.toBuffer(qr);
           fs.writeFileSync(QR_IMAGE_PATH, buffer);
           console.log(`✅ QR guardado en ${QR_IMAGE_PATH}. Por favor, escanéalo.`);
-        } catch (e: any) {
-          console.error("❌ Error al guardar el QR:", e.message);
+        } catch (e: unknown) {
+          const errorMessage = (e as { message?: string })?.message || 'Unknown error';
+          console.error("❌ Error al guardar el QR:", errorMessage);
         }
       },
     });
     console.log("Sesión iniciada. Esperando eventos...");
 
-  } catch (error: any) {
-    console.error("Error al iniciar la sesión:", error.message);
-    if (error.message.includes("already exists")) {
+  } catch (error: unknown) {
+    const errorMessage = (error as { message?: string })?.message || 'Unknown error';
+    console.error("Error al iniciar la sesión:", errorMessage);
+    if (errorMessage.includes("already exists")) {
       console.log("La sesión ya estaba activa. Escuchando eventos actuales.");
     } else {
       throw error;

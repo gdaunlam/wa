@@ -9,7 +9,6 @@ import type { AuthenticationCreds, SignalDataTypeMap, WASocket } from "baileys";
 import { Boom } from "@hapi/boom";
 import pino from "pino";
 import QRCode from "qrcode";
-import mime from "mime";
 
 import { Adapter } from "../Adapter/Adapter";
 import { CALLBACK_KEY, Messages } from "../Defaults";
@@ -27,14 +26,12 @@ import {
   saveVideoHandler,
 } from "../Utils/save-media";
 import { createDelay } from "../Utils/create-delay";
-import { phoneToJid } from "../Utils/phone-to-jid";
 import {
   MessageReceived,
   MessageUpdated,
   StartSessionParams,
   StartSessionWithPairingCodeParams,
 } from "../Types";
-import { GetProfileInfoProps } from "../Types/profile";
 
 export interface SessionManagerCallbacks {
   onConnecting?: (sessionId: string) => any;

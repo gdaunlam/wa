@@ -3,6 +3,7 @@ import { MessageReceived } from "../Types";
 import ValidationError from "./error";
 import fs from "fs/promises";
 
+
 const saveMedia = async (path: string, data: Buffer) => {
   await fs.writeFile(path, data.toString("base64"), "base64");
 };
@@ -11,17 +12,17 @@ export const saveImageHandler = async (msg: MessageReceived, path: string) => {
   if (!msg.message?.imageMessage)
     throw new ValidationError("Message is not contain Image");
 
-  const buf = await downloadMediaMessage(msg as any, "buffer", {}, undefined);
+  const buf = await downloadMediaMessage(msg, "buffer", {}, undefined);
 
-  return saveMedia(path, buf as Buffer);
+  return saveMedia(path, buf);
 };
 export const saveVideoHandler = async (msg: MessageReceived, path: string) => {
   if (!msg.message?.videoMessage)
     throw new ValidationError("Message is not contain Video");
 
-  const buf = await downloadMediaMessage(msg as any, "buffer", {}, undefined);
+  const buf = await downloadMediaMessage(msg, "buffer", {}, undefined);
 
-  return saveMedia(path, buf as Buffer);
+  return saveMedia(path, buf);
 };
 
 export const saveDocumentHandler = async (
@@ -31,18 +32,18 @@ export const saveDocumentHandler = async (
   if (!msg.message?.documentMessage)
     throw new ValidationError("Message is not contain Document");
 
-  const buf = await downloadMediaMessage(msg as any, "buffer", {}, undefined);
+  const buf = await downloadMediaMessage(msg, "buffer", {}, undefined);
 
   const ext = msg.message.documentMessage.fileName?.split(".").pop();
   path += "." + ext;
-  return saveMedia(path, buf as Buffer);
+  return saveMedia(path, buf);
 };
 
 export const saveAudioHandler = async (msg: MessageReceived, path: string) => {
   if (!msg.message?.audioMessage)
     throw new ValidationError("Message is not contain Audio");
 
-  const buf = await downloadMediaMessage(msg as any, "buffer", {}, undefined);
+  const buf = await downloadMediaMessage(msg, "buffer", {}, undefined);
 
-  return saveMedia(path, buf as Buffer);
+  return saveMedia(path, buf);
 };

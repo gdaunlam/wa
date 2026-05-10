@@ -1,6 +1,5 @@
-node_modules/
+node_modules
 .npmrc
-dist/
-wa_credentials/
-test/
-src/test/
+dist
+wa_credentials
+data

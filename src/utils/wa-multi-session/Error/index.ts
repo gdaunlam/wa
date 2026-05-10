@@ -5,7 +5,7 @@ export class WhatsappError extends Error {
     Object.setPrototypeOf(this, WhatsappError.prototype);
   }
 
-  static isWhatsappError(error: any): error is WhatsappError {
+  static isWhatsappError(error: unknown): error is WhatsappError {
     return error instanceof WhatsappError || error instanceof Error;
   }
 }

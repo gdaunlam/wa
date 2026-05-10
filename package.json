@@ -7,7 +7,9 @@
     "connect": "tsx src/app/connect.ts",
     "build": "tsc",
     "start": "node dist/app/connect.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint": "eslint src/",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
@@ -28,9 +30,16 @@
     "whatsapp-rust-bridge": "^0.5.3"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/mime": "^3.0.1",
     "@types/node": "^20.11.0",
     "@types/qrcode": "^1.5.6",
+    "@typescript-eslint/eslint-plugin": "^8.59.2",
+    "@typescript-eslint/parser": "^8.59.2",
+    "eslint": "^10.3.0",
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
     "tsx": "^4.21.0"
   }
 }
