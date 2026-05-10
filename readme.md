@@ -1,4 +1,4 @@
-# Whatsapp Multi Session - Connecting More Whatsapp Session in 1 App
+# Whatsapp Multi Session - Connecting More Whatsapp Session in 1 App 
 
 > **Notice**: Redis Adapter has been added and is now the default adapter in the examples below.
 
