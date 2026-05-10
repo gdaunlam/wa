@@ -1,4 +1,4 @@
-import { AuthenticationState, WASocket } from "baileys";
+import type { AuthenticationState, WASocket } from "baileys";
 
 export type Store = {
   state: AuthenticationState;

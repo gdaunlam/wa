@@ -3,3 +3,6 @@ export * from "./is-exist";
 export * from "./create-delay";
 export * from "./set-credentials-dir";
 export * from "./json-parser";
+export * from "./message-status";
+export * from "./save-media";
+export * from "./error";

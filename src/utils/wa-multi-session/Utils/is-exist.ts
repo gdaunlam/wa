@@ -1,4 +1,4 @@
-import { SendMessageTypes } from "../Types";
+import { SendMessageTypes } from "../Types/send";
 import { phoneToJid } from "./phone-to-jid";
 
 interface IsExistSession {

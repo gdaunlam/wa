@@ -45,7 +45,7 @@ export class SQLiteAdapter implements Adapter {
     }
   }
 
-  async readData(sessionId: string, key: string): Promise<string | null> {
+async readData(sessionId: string, key: string): Promise<string | null> {
     await this.init();
 
     const row = await this.database.get(
@@ -75,7 +75,7 @@ export class SQLiteAdapter implements Adapter {
     );
   }
 
-  async deleteData(sessionId: string, key: string): Promise<void> {
+async deleteData(sessionId: string, key: string): Promise<void> {
     await this.init();
     await this.database.run(
       `DELETE FROM auth_store WHERE id = ? AND session_id = ?`,

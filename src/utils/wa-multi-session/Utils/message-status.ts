@@ -2,7 +2,7 @@ import { proto } from "baileys";
 import { MessageUpdated } from "../Types";
 
 export const parseMessageStatusCodeToReadable = (
-  code: proto.WebMessageInfo.Status
+  code: typeof proto.WebMessageInfo.Status[keyof typeof proto.WebMessageInfo.Status]
 ): MessageUpdated["messageStatus"] => {
   if (code == proto.WebMessageInfo.Status.PENDING) return "pending";
   if (code == proto.WebMessageInfo.Status.SERVER_ACK) return "server";

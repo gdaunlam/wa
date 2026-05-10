@@ -1,4 +1,5 @@
-import { Whatsapp, SQLiteAdapter } from "../utils/wa-multi-session";
+import { WhatsApp } from "../utils/wa-multi-session/Whatsapp/Whatsapp";
+import { SQLiteAdapter } from "../utils/wa-multi-session/Adapter/SqliteAdapter";
 import QRCode from "qrcode";
 import fs from "fs";
 import path from "path";
@@ -10,7 +11,7 @@ const DB_PATH = path.join(__dirname, "../../data/wa_credentials/database.db");
 async function main() {
   console.log("Iniciando WhatsApp con sesión persistente...\n");
 
-  const whatsapp = new Whatsapp({
+  const whatsapp = new WhatsApp({
     adapter: new SQLiteAdapter({
       databasePath: DB_PATH,
     }),

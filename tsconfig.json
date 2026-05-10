@@ -1,25 +1,22 @@
 {
   "exclude": ["src/test/*", "dist/*", "node_modules/*"],
   "compilerOptions": {
-    "target": "ES6",
+    "target": "ES2020",
     "module": "CommonJS",
     "rootDir": "./src",
     "outDir": "./dist",
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "strict": true,
-    "noImplicitAny": true,
+    "declaration": false,
     "skipLibCheck": true,
     "strictNullChecks": false,
     "moduleResolution": "node",
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "baseUrl": "./src",
     "paths": {
       "wa-multi-session": ["utils/wa-multi-session"],
       "wa-multi-session/*": ["utils/wa-multi-session/*"]
-    }
+    },
+    "typeRoots": ["./src/types", "./node_modules/@types"]
   }
 }
