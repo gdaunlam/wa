@@ -8,6 +8,5 @@ export type Store = {
 
 export type Session = {
   sock: WASocket;
-  store: Store;
   status: "connecting" | "connected" | "disconnected";
 };

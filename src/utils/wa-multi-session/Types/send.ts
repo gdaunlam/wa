@@ -3,7 +3,6 @@ import { WAMessage, proto } from "baileys";
 export interface SendMessageTypes {
   to: string | number;
   text?: string;
-  sessionId: string;
   isGroup?: boolean;
   answering?: WAMessage;
 }
@@ -17,7 +16,6 @@ export interface SendTypingTypes extends SendMessageTypes {
 }
 
 export interface SendReadTypes {
-  sessionId: string;
   key: proto.IMessageKey;
 }
 

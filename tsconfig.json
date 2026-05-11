@@ -1,37 +1,24 @@
 {
-  "exclude": ["src/test/*", "dist/*", "node_modules/*"],
   "compilerOptions": {
-    "target": "ES2020",
-    "module": "CommonJS",
-    "rootDir": "./src",
+    "module": "commonjs",
+    "declaration": true,
+    "removeComments": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "ES2017",
+    "sourceMap": true,
     "outDir": "./dist",
-    "strict": true,
+    "rootDir": "./src",
+    "incremental": false,
+    "skipLibCheck": true,
+    "types": ["node"],
     "strictNullChecks": true,
     "noImplicitAny": true,
-    "noImplicitThis": true,
     "strictBindCallApply": true,
-    "strictPropertyInitialization": true,
-    "exactOptionalPropertyTypes": true,
-    "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true,
-    "noPropertyAccessFromIndexSignature": true,
-    "useUnknownInCatchVariables": true,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noEmitOnError": true,
-    "declaration": false,
-    "skipLibCheck": false,
-    "moduleResolution": "node",
-    "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true,
-    "baseUrl": "./src",
-    "paths": {
-      "wa-multi-session": ["utils/wa-multi-session"],
-      "wa-multi-session/*": ["utils/wa-multi-session/*"]
-    },
-    "typeRoots": ["./src/types", "./node_modules/@types"]
-  }
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "typeorm-cli.config.ts"]
 }

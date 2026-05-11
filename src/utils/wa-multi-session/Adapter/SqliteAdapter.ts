@@ -4,21 +4,22 @@ import sqlite3 from "sqlite3";
 import fs from "fs/promises";
 import path from "path";
 
-type SQLiteAdapterConstuctorProps = {
+type SQLiteAdapterConstructorProps = {
   databasePath?: string;
 };
+
+const SINGLE_SESSION_ID = "single-session";
 
 export class SQLiteAdapter implements Adapter {
   private database: Database<sqlite3.Database, sqlite3.Statement> | null = null;
   private databasePath: string;
 
-  constructor(props?: SQLiteAdapterConstuctorProps) {
+  constructor(props?: SQLiteAdapterConstructorProps) {
     this.databasePath = props?.databasePath || "./wa_credentials/database.db";
   }
 
   private async init() {
     if (!this.database) {
-      // make directory if not exists
       await fs.mkdir(path.dirname(path.resolve(this.databasePath)), {
         recursive: true,
       });
@@ -32,7 +33,6 @@ export class SQLiteAdapter implements Adapter {
       await this.database.exec("PRAGMA busy_timeout = 5000;");
       this.database.configure("busyTimeout", 5000);
 
-      // Create table if not exists
       await this.database.exec(`
             CREATE TABLE IF NOT EXISTS auth_store (
             id TEXT,
@@ -45,54 +45,59 @@ export class SQLiteAdapter implements Adapter {
     }
   }
 
-async readData(sessionId: string, key: string): Promise<string | null> {
+  async readData(key: string): Promise<string | null> {
     await this.init();
+    if (!this.database) return null;
 
     const row = await this.database.get(
       `SELECT value FROM auth_store WHERE id = ? AND session_id = ?`,
       key,
-      sessionId
+      SINGLE_SESSION_ID
     );
     return row ? row.value : null;
   }
 
-  async writeData(
-    sessionId: string,
-    key: string,
-    category: string,
-    data: string
-  ): Promise<void> {
+  async writeData(key: string, category: string, data: string): Promise<void> {
     await this.init();
+    if (!this.database) return;
+
     await this.database.run(
       `
       INSERT OR REPLACE INTO auth_store (id, session_id, category, value)
       VALUES (?, ?, ?, ?)
       `,
       key,
-      sessionId,
+      SINGLE_SESSION_ID,
       category,
       data
     );
   }
 
-async deleteData(sessionId: string, key: string): Promise<void> {
+  async deleteData(key: string): Promise<void> {
     await this.init();
+    if (!this.database) return;
+
     await this.database.run(
       `DELETE FROM auth_store WHERE id = ? AND session_id = ?`,
       key,
-      sessionId
+      SINGLE_SESSION_ID
     );
   }
-  async clearData(sessionId: string): Promise<void> {
+
+  async clearData(): Promise<void> {
     await this.init();
+    if (!this.database) return;
+
     await this.database.run(
       `DELETE FROM auth_store WHERE session_id = ?`,
-      sessionId
+      SINGLE_SESSION_ID
     );
   }
 
   async listSessions(): Promise<string[]> {
     await this.init();
+    if (!this.database) return [];
+
     const sessions = await this.database.all(
       "SELECT DISTINCT session_id FROM auth_store"
     );

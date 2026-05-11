@@ -1,8 +1,7 @@
 import { WAMessage } from "baileys";
-import { LegacyStore } from "./LegacyStore";
+import { AuthenticationState } from "baileys";
 
 export interface MessageReceived extends WAMessage {
-  sessionId: string;
   saveImage: (path: string) => Promise<void>;
   saveVideo: (path: string) => Promise<void>;
   saveAudio: (path: string) => Promise<void>;
@@ -10,7 +9,6 @@ export interface MessageReceived extends WAMessage {
 }
 
 export interface MessageUpdated {
-  sessionId: string;
   messageStatus: "error" | "pending" | "server" | "delivered" | "read" | "played";
 }
 
@@ -35,4 +33,9 @@ export interface StartSessionWithPairingCodeParams {
   onMessageReceived?: (message: MessageReceived) => void;
   onMessageUpdated?: (message: MessageUpdated) => void;
   store?: LegacyStore;
+}
+
+export abstract class LegacyStore {
+  abstract state: AuthenticationState;
+  abstract deleteCreds(): Promise<void>;
 }

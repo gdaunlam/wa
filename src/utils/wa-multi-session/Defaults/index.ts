@@ -4,25 +4,15 @@ export abstract class CREDENTIALS {
   static PREFIX: string = "_credentials";
 }
 
-export enum CALLBACK_KEY {
-  ON_MESSAGE_RECEIVED = "on-message-received",
-  ON_QR = "on-qr",
-  ON_CONNECTED = "on-connected",
-  ON_DISCONNECTED = "on-disconnected",
-  ON_CONNECTING = "on-connecting",
-  ON_MESSAGE_UPDATED = "on-message-updated",
-  ON_PAIRING_CODE = "on-pairing-code",
-}
-
 export abstract class Messages {
-  static sessionAlreadyExist = (sessionId: string): string =>
-    `Session ID: "${sessionId}" is already exist, Try another Session ID.`;
+  static sessionAlreadyExist = (): string =>
+    `Session is already connected`;
 
-  static sessionNotFound = (sessionId: string): string =>
-    `Session with ID: "${sessionId}" Not Exist!`;
+  static sessionNotFound = (): string =>
+    `Session not found`;
 
-  static sessionNotReady = (sessionId: string): string =>
-    `Session with ID: "${sessionId}" Not Ready!`;
+  static sessionNotReady = (): string =>
+    `Session not ready`;
 
   static paremetersRequired = (props: string[] | string) =>
     `Parameter ${
@@ -34,5 +24,5 @@ export abstract class Messages {
     } is required`;
 
   static adapterNotProvided = (): string =>
-    `Adapter instance is required in Whatsapp constructor`;
+    `Adapter instance is required in SessionManager constructor`;
 }

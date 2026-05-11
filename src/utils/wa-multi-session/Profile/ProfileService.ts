@@ -4,13 +4,13 @@ import { SendMessageTypes, SendReadTypes } from "../Types/send";
 import { GetProfileInfoProps } from "../Types/profile";
 
 export class ProfileService {
-  constructor(private sessionManager: SessionManager) {}
+  constructor(private client: SessionManager) {}
 
   async getProfile(props: GetProfileInfoProps) {
-    const session = await this.sessionManager.getSessionByIdReadyOrThrow(props.sessionId);
+    const sock = this.client.getSocket();
     const [profilePictureUrl, status] = await Promise.allSettled([
-      session.sock.profilePictureUrl(props.target, "image", 5000),
-      session.sock.fetchStatus(props.target),
+      sock.profilePictureUrl(props.target, "image", 5000),
+      sock.fetchStatus(props.target),
     ]);
     return {
       profilePictureUrl: profilePictureUrl.status === "fulfilled" ? profilePictureUrl.value || null : null,
@@ -19,16 +19,16 @@ export class ProfileService {
   }
 
   async isExist(props: SendMessageTypes): Promise<boolean> {
-    const session = await this.sessionManager.getSessionByIdReadyOrThrow(props.sessionId);
+    const sock = this.client.getSocket();
     const receiver = phoneToJid({ to: props.to, isGroup: props.isGroup });
     if (!props.isGroup) {
-      return Boolean((await session.sock.onWhatsApp(receiver))?.[0]?.exists);
+      return Boolean((await sock.onWhatsApp(receiver))?.[0]?.exists);
     }
-    return Boolean((await session.sock.groupMetadata(receiver)).id);
+    return Boolean((await sock.groupMetadata(receiver)).id);
   }
 
   async readMessage(props: SendReadTypes) {
-    const session = await this.sessionManager.getSessionByIdReadyOrThrow(props.sessionId);
-    await session.sock.readMessages([props.key]);
+    const sock = this.client.getSocket();
+    await sock.readMessages([props.key]);
   }
 }
