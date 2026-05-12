@@ -27,22 +27,13 @@ import {
 } from "../Utils/save-media";
 import { createDelay } from "../Utils/create-delay";
 import {
+  ConnectionStatus,
   MessageReceived,
   MessageUpdated,
-  StartSessionParams,
+  SessionManagerCallbacks,
+  StartSessionQRParams,
   StartSessionWithPairingCodeParams,
 } from "../Types";
-
-export interface SessionManagerCallbacks {
-  onConnecting?: () => any;
-  onConnected?: () => any;
-  onDisconnected?: () => any;
-  onPairingCode?: (code: string) => void;
-  onMessageUpdated?: (data: MessageUpdated) => any;
-  onMessageReceived?: (msg: MessageReceived) => any;
-}
-
-export type ConnectionStatus = "disconnected" | "connecting" | "connected";
 
 export class SessionManager {
   private sock: WASocket | null = null;
@@ -56,7 +47,7 @@ export class SessionManager {
   constructor(
     private adapter: Adapter,
     private callbacks: SessionManagerCallbacks
-  ) {}
+  ) { }
 
   private getLogger(): pino.Logger {
     return pino({ level: "silent" });
@@ -112,34 +103,7 @@ export class SessionManager {
   }
 
   async startSession(
-    options: StartSessionParams = { printQR: true }
-  ): Promise<WASocket> {
-    if (this.sock && this._status === "connected") {
-      throw new WhatsappError(Messages.sessionAlreadyExist());
-    }
-    if (this.sock) {
-      return this.sock;
-    }
-
-    const { version } = await fetchLatestBaileysVersion();
-    this.store = await this.getStore();
-
-    this.sock = makeWASocket({
-      version,
-      auth: this.store.state,
-      logger: this.getLogger(),
-      markOnlineOnConnect: false,
-      browser: Browsers.ubuntu("Chrome"),
-    });
-
-    this._status = "connecting";
-    this.sock.ev.process(this.processEvents(options));
-
-    return this.sock;
-  }
-
-  async startSessionWithPairingCode(
-    options: StartSessionWithPairingCodeParams
+    options: StartSessionQRParams | StartSessionWithPairingCodeParams
   ): Promise<WASocket> {
     console.warn(
       "startSessionWithPairingCode is currently in beta testing. Please report any issues."
@@ -166,7 +130,7 @@ export class SessionManager {
     this._status = "connecting";
 
     this.sock.ev.process(async (events: any) => {
-      await this.processPairingEvents(isPairingCodeRequested, options)(events);
+      await this.processEvents(isPairingCodeRequested, options)(events);
     });
 
     return this.sock;
@@ -177,11 +141,10 @@ export class SessionManager {
 
     try {
       await this.sock.logout();
-    } catch {
-      // ignore
-    }
+      await this.store?.clearCreds();
+    } catch {}
+
     this.sock.end(undefined);
-    await this.store?.clearCreds();
     this.sock = null;
     this.store = null;
     this._status = "disconnected";
@@ -199,7 +162,8 @@ export class SessionManager {
   }
 
   private processEvents(
-    options: StartSessionParams
+    isPairingCodeRequested: boolean,
+    options: StartSessionWithPairingCodeParams | StartSessionQRParams
   ): (events: any) => Promise<void> {
     return async (events) => {
       if (events["connection.update"]) {
@@ -207,8 +171,8 @@ export class SessionManager {
         const { connection, lastDisconnect, qr } = update;
 
         if (qr) {
-          options.onQRUpdated?.(qr);
-          if (options.printQR) {
+          this.callbacks.onQRUpdated?.(qr);
+          if ('printQR' in options && options.printQR) {
             QRCode.toString(
               qr,
               { type: "terminal", small: true },
@@ -219,67 +183,17 @@ export class SessionManager {
           }
         }
 
-        if (connection === "connecting") {
-          this._status = "connecting";
-          this.callbacks.onConnecting?.();
-          options.onConnecting?.();
-        }
-
-        if (connection === "close") {
-          const code = (lastDisconnect?.error as Boom)?.output?.statusCode;
-          if (code === DisconnectReason.loggedOut) {
-            this._status = "disconnected";
-            this.callbacks.onDisconnected?.();
-            options.onDisconnected?.();
-            this.sock = null;
-          }
-        }
-
-        if (connection === "open") {
-          this._status = "connected";
-          this.callbacks.onConnected?.();
-          options.onConnected?.();
-        }
-      }
-
-      if (events["creds.update"]) {
-        await this.store?.saveCreds();
-      }
-
-      if (events["messages.update"]) {
-        this.handleMessageUpdated(events["messages.update"], options);
-      }
-
-      if (events["messages.upsert"]) {
-        this.handleMessageReceived(events["messages.upsert"], options);
-      }
-    };
-  }
-
-  private processPairingEvents(
-    isPairingCodeRequested: boolean,
-    options: StartSessionWithPairingCodeParams
-  ): (events: any) => Promise<void> {
-    return async (events) => {
-      if (events["connection.update"]) {
-        const update = events["connection.update"];
-        const { connection, lastDisconnect, qr } = update;
-
-        if (qr) {
-          options.onQRUpdated?.(qr);
-        }
-
         if (
           !this.sock?.authState.creds.registered &&
           (connection === "connecting" || !!qr) &&
-          !isPairingCodeRequested
+          !isPairingCodeRequested &&
+          "phoneNumber" in options
         ) {
           isPairingCodeRequested = true;
           await createDelay(2000);
           try {
             const code = await this.sock!.requestPairingCode(options.phoneNumber);
             this.callbacks.onPairingCode?.(code);
-            options.onPairingCode?.(code);
           } catch (error) {
             console.log("Error Requesting Pairing Code", error);
           }
@@ -288,15 +202,19 @@ export class SessionManager {
         if (connection === "connecting") {
           this._status = "connecting";
           this.callbacks.onConnecting?.();
-          options.onConnecting?.();
         }
 
         if (connection === "close") {
           const code = (lastDisconnect?.error as Boom)?.output?.statusCode;
-          if (code === DisconnectReason.loggedOut) {
+          const disconnectReasons = [
+            DisconnectReason.badSession,
+            DisconnectReason.forbidden,
+            DisconnectReason.multideviceMismatch,
+            DisconnectReason.loggedOut
+          ];
+          if (disconnectReasons.includes(code)) {
             this._status = "disconnected";
             this.callbacks.onDisconnected?.();
-            options.onDisconnected?.();
             this.sock = null;
           }
         }
@@ -304,7 +222,6 @@ export class SessionManager {
         if (connection === "open") {
           this._status = "connected";
           this.callbacks.onConnected?.();
-          options.onConnected?.();
         }
       }
 
@@ -313,16 +230,16 @@ export class SessionManager {
       }
 
       if (events["messages.update"]) {
-        this.handleMessageUpdated(events["messages.update"], options);
+        this.handleMessageUpdated(events["messages.update"]);
       }
 
       if (events["messages.upsert"]) {
-        this.handleMessageReceived(events["messages.upsert"], options);
+        this.handleMessageReceived(events["messages.upsert"]);
       }
     };
   }
 
-  private handleMessageUpdated(events: any, options: StartSessionParams) {
+  private handleMessageUpdated(events: any) {
     const msg = events?.[0];
     if (!msg) return;
 
@@ -331,10 +248,9 @@ export class SessionManager {
       ...msg,
     };
     this.callbacks.onMessageUpdated?.(data);
-    options.onMessageUpdated?.(data);
   }
 
-  private handleMessageReceived(events: any, options: StartSessionParams) {
+  private handleMessageReceived(events: any) {
     const msg = events?.messages?.[0] as unknown as MessageReceived;
     if (msg?.message?.protocolMessage) return;
 
@@ -344,6 +260,5 @@ export class SessionManager {
     msg.saveAudio = (path) => saveAudioHandler(msg, path);
 
     this.callbacks.onMessageReceived?.(msg);
-    options.onMessageReceived?.(msg);
   }
 }
