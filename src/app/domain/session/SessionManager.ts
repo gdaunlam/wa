@@ -15,21 +15,22 @@ import {
   StartSessionWithPairingCodeParams,
 } from "./Types";
 import { SQLiteAdapter } from "./SqliteAdapter";
-import { Saver } from "../saver/Saver";
+import { Saver } from "../save/Saver";
 
 export class SessionManager {
   private sock: WASocket | null = null;
   private callbacks: SessionManagerCallbacks = {};
   private options: StartSessionQRParams | StartSessionWithPairingCodeParams = {};
+  private authCreds: AuthenticationCreds = initAuthCreds();
 
   constructor(private adapter: SQLiteAdapter, private saver?: Saver) { }
 
   private async getAuthenticationState(): Promise<AuthenticationState> {
     const credsData = await this.adapter.read("credentials");
-    const creds: AuthenticationCreds = credsData ? JSON.parse(credsData, BufferJSON.reviver) : initAuthCreds();
+    this.authCreds = credsData ? JSON.parse(credsData, BufferJSON.reviver) : initAuthCreds();
 
     return {
-      creds: creds,
+      creds: this.authCreds,
       keys: {
         get: async (category: string, ids: string[]) => {
           const data: { [_: string]: any } = {};
@@ -68,7 +69,7 @@ export class SessionManager {
     this.callbacks = callbacks;
   }
 
-  async startSession(): Promise<void> {
+  async start(): Promise<void> {
     this.sock = makeWASocket({
       version: (await fetchLatestBaileysVersion()).version,
       auth: await this.getAuthenticationState(),
@@ -99,6 +100,13 @@ export class SessionManager {
     this.sock = null;
   }
 
+  async restart(): Promise<void> {
+    if (this.sock) {
+      this.sock.end(undefined);
+    }
+    await this.start();
+  }
+
   getSocket(): WASocket {
     if (!this.sock) throw new Error(`Socket not found`);
     return this.sock;
@@ -112,7 +120,8 @@ export class SessionManager {
       }
       if (events["creds.update"]) {
         console.log("creds.update called");
-        const data = JSON.stringify(events["creds.update"], BufferJSON.replacer);
+        Object.assign(this.authCreds, events["creds.update"]);
+        const data = JSON.stringify(this.authCreds, BufferJSON.replacer);
         await this.adapter.write("credentials", data);
       }
       if (events["messages.update"]) {
@@ -165,12 +174,15 @@ export class SessionManager {
       const errorIsBoom = error && typeof error === 'object' && 'output' in error;
       const statusCode = errorIsBoom ? error.output?.statusCode : undefined;
       const errorMessage = errorIsBoom ? error.output?.payload?.message : undefined;
+
       if (statusCode === 515) {
-        console.log("Login reconnecting...");
+        console.log("Login reconnecting (515: restartRequired)...");
       } else {
-        console.error("Error at disconnect:", errorMessage);
+        console.error(`Error at disconnect: ${errorMessage} (code: ${statusCode})`);
+        await this.logout();
         this.callbacks.onDisconnected?.();
       }
+      this.restart()
     }
 
     if (connection === "open") {

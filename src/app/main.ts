@@ -4,18 +4,21 @@ import QRCode from "qrcode";
 import fs from "fs";
 import path from "path";
 import { WAMessage } from "baileys";
+import { Saver } from "./domain/save/Saver";
 
 const QR_IMAGE_PATH = path.join(__dirname, "../../data/qr.png");
 const DB_PATH = path.join(__dirname, "../../data/wa_credentials/database.db");
+const SAVES_PATH = path.join(__dirname, "../../data");
 
 async function main() {
   console.log("Iniciando WhatsApp con sesión persistente...\n");
 
   const client = new SessionManager(
     new SQLiteAdapter({ databasePath: DB_PATH, sessionId: "default-session" }),
+    new Saver(SAVES_PATH)
   );
 
-  client.setCallbacks( {
+  client.setCallbacks({
     onConnecting: () => {
       console.log("Intentando conectar...");
     },
@@ -23,10 +26,8 @@ async function main() {
       console.log("✅ CONECTADO EXITOSAMENTE.");
       console.log("La sesión se ha guardado. No será necesario escanear el QR en futuros reinicios a menos que cierres sesión en el teléfono.\n");
     },
-    onDisconnected: async () => {
+    onDisconnected: () => {
       console.log("❌ Desconectado.");
-      await client.logout();
-      await client.startSession();
     },
     onMessageReceived: (msg: WAMessage) => {
       const texto = msg.message?.conversation || msg.message?.extendedTextMessage?.text || "";
@@ -51,7 +52,7 @@ async function main() {
     printQR: false,
   })
 
-  await client.startSession();
+  await client.start();
   process.stdin.resume();
 }
 

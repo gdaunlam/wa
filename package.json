@@ -1,12 +1,11 @@
 {
   "name": "scripts",
   "version": "1.0.0",
-  "main": "src/app/connect.ts",
+  "main": "src/app/main.ts",
   "scripts": {
-    "dev": "nodemon --exec tsx src/app/connect.ts",
-    "connect": "tsx src/app/connect.ts",
+    "dev": "nodemon --exec tsx src/app/main.ts",
     "build": "tsc",
-    "start": "node dist/app/connect.js",
+    "start": "node dist/app/main.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "lint": "eslint src/",
     "typecheck": "tsc --noEmit"
@@ -17,7 +16,6 @@
   "description": "",
   "dependencies": {
     "baileys": "^7.0.0-rc.8",
-    "link-preview-js": "^3.0.14",
     "mime": "^3.0.0",
     "nodemon": "^3.1.0",
     "pino": "^9.5.0",
@@ -25,8 +23,7 @@
     "sqlite": "^5.1.1",
     "sqlite3": "^5.1.7",
     "ts-node": "^10.9.2",
-    "typescript": "^5.7.2",
-    "whatsapp-rust-bridge": "^0.5.3"
+    "typescript": "^5.7.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -38,7 +35,6 @@
     "eslint": "^10.3.0",
     "eslint-plugin-unused-imports": "^4.4.1",
     "husky": "^9.1.7",
-    "lint-staged": "^16.4.0",
     "tsx": "^4.21.0"
   }
 }
