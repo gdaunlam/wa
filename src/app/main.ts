@@ -56,6 +56,11 @@ async function main() {
   const server = app.listen(HTTP_PORT, () => {
     console.log(`HTTP server running on port ${HTTP_PORT}`);
   });
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    console.error('Error at Server:', err.message);
+    process.exit(1);
+  });
+
   process.on('SIGTERM', () => server.close());
   process.on('SIGINT', () => server.close());
 }
