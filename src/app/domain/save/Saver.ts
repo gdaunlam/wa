@@ -33,7 +33,7 @@ export class Saver {
     }
     const hasMimetype = typeof msg.message[messageType] === "object" && msg.message[messageType] && "mimetype" in msg.message[messageType] && msg.message?.[messageType]?.mimetype
     if (MEDIA_ATTRIBUTES.includes(messageType) && hasMimetype) {
-      const ext = MIME_TYPES_TO_EXTENSIONS[msg.message[messageType]!.mimetype]
+      const ext = MIME_TYPES_TO_EXTENSIONS[(msg.message[messageType] as { mimetype: string }).mimetype]
       name += "." + ext;
     }
     const buf = await downloadMediaMessage(msg, "buffer", {}, undefined);

@@ -1,0 +1,232 @@
+{
+	"info": {
+		"name": "WhatsApp Gateway API",
+		"description": "REST API for sending WhatsApp messages via Baileys",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "wapiBaseUrl",
+			"value": "http://localhost:3010"
+		}
+	],
+	"item": [
+		{
+			"name": "Send Messages",
+			"item": [
+				{
+					"name": "Send Text",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"to\": \"5491112345678\",\n    \"text\": \"Hello from WhatsApp API!\",\n    \"isGroup\": false\n}"
+						},
+						"url": {
+							"raw": "{{wapiBaseUrl}}/api/send/text",
+							"host": ["{{wapiBaseUrl}}"],
+							"path": ["api", "send", "text"]
+						},
+						"description": "Send a text message"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Image",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"to\": \"5491112345678\",\n    \"media\": \"https://example.com/image.jpg\",\n    \"text\": \"Check this out!\",\n    \"isGroup\": false\n}"
+						},
+						"url": {
+							"raw": "{{wapiBaseUrl}}/api/send/image",
+							"host": ["{{wapiBaseUrl}}"],
+							"path": ["api", "send", "image"]
+						},
+						"description": "Send an image (URL or base64)"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Video",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"to\": \"5491112345678\",\n    \"media\": \"https://example.com/video.mp4\",\n    \"text\": \"Video caption\",\n    \"isGroup\": false\n}"
+						},
+						"url": {
+							"raw": "{{wapiBaseUrl}}/api/send/video",
+							"host": ["{{wapiBaseUrl}}"],
+							"path": ["api", "send", "video"]
+						},
+						"description": "Send a video (URL or base64)"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Document",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"to\": \"5491112345678\",\n    \"media\": \"https://example.com/document.pdf\",\n    \"filename\": \"document.pdf\",\n    \"text\": \"Here is the document\",\n    \"isGroup\": false\n}"
+						},
+						"url": {
+							"raw": "{{wapiBaseUrl}}/api/send/document",
+							"host": ["{{wapiBaseUrl}}"],
+							"path": ["api", "send", "document"]
+						},
+						"description": "Send a document with filename"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Audio",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"to\": \"5491112345678\",\n    \"media\": \"https://example.com/audio.mp3\",\n    \"asVoiceNote\": false,\n    \"isGroup\": false\n}"
+						},
+						"url": {
+							"raw": "{{wapiBaseUrl}}/api/send/audio",
+							"host": ["{{wapiBaseUrl}}"],
+							"path": ["api", "send", "audio"]
+						},
+						"description": "Send audio file (asVoiceNote: true for voice message)"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Sticker",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"to\": \"5491112345678\",\n    \"media\": \"https://example.com/sticker.webp\",\n    \"isGroup\": false\n}"
+						},
+						"url": {
+							"raw": "{{wapiBaseUrl}}/api/send/sticker",
+							"host": ["{{wapiBaseUrl}}"],
+							"path": ["api", "send", "sticker"]
+						},
+						"description": "Send a sticker (webp format)"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Poll",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"to\": \"5491112345678\",\n    \"name\": \"What is your favorite color?\",\n    \"values\": [\"Red\", \"Blue\", \"Green\"],\n    \"selectableCount\": 1,\n    \"isGroup\": false\n}"
+						},
+						"url": {
+							"raw": "{{wapiBaseUrl}}/api/send/poll",
+							"host": ["{{wapiBaseUrl}}"],
+							"path": ["api", "send", "poll"]
+						},
+						"description": "Send a poll with selectable options"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Presence",
+			"item": [
+				{
+					"name": "Start Typing",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"to\": \"5491112345678\",\n    \"isGroup\": false\n}"
+						},
+						"url": {
+							"raw": "{{wapiBaseUrl}}/api/presence/typing/start",
+							"host": ["{{wapiBaseUrl}}"],
+							"path": ["api", "presence", "typing", "start"]
+						},
+						"description": "Show typing indicator to recipient"
+					},
+					"response": []
+				},
+				{
+					"name": "Stop Typing",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"to\": \"5491112345678\",\n    \"isGroup\": false\n}"
+						},
+						"url": {
+							"raw": "{{wapiBaseUrl}}/api/presence/typing/stop",
+							"host": ["{{wapiBaseUrl}}"],
+							"path": ["api", "presence", "typing", "stop"]
+						},
+						"description": "Stop typing indicator"
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

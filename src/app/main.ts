@@ -1,23 +1,23 @@
 import { SessionManager } from "./domain/session/SessionManager";
 import { SQLiteAdapter } from "./domain/session/SqliteAdapter";
+import { Sender } from "./domain/send/Sender";
 import QRCode from "qrcode";
 import fs from "fs";
 import path from "path";
 import { WAMessage } from "baileys";
 import { Saver } from "./domain/save/Saver";
+import { setupRest } from "./presentation/rest/express";
 
 const QR_IMAGE_PATH = path.join(__dirname, "../../data/qr.png");
 const DB_PATH = path.join(__dirname, "../../data/wa_credentials/database.db");
 const SAVES_PATH = path.join(__dirname, "../../data");
+const HTTP_PORT = parseInt(process.env.HTTP_PORT || "3010", 10);
 
 async function main() {
-  console.log("Iniciando WhatsApp con sesión persistente...\n");
-
   const client = new SessionManager(
     new SQLiteAdapter({ databasePath: DB_PATH, sessionId: "default-session" }),
     new Saver(SAVES_PATH)
   );
-
   client.setCallbacks({
     onConnecting: () => {
       console.log("Intentando conectar...");
@@ -46,14 +46,18 @@ async function main() {
         console.error("❌ Error al guardar el QR:", errorMessage);
       }
     },
-  })
-
+  });
   client.setOptions({
     printQR: false,
-  })
+  });
+  client.start();
 
-  await client.start();
-  process.stdin.resume();
+  const app = setupRest({sender: new Sender(client)});
+  const server = app.listen(HTTP_PORT, () => {
+    console.log(`HTTP server running on port ${HTTP_PORT}`);
+  });
+  process.on('SIGTERM', () => server.close());
+  process.on('SIGINT', () => server.close());
 }
 
 main();
