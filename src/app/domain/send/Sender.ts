@@ -1,10 +1,10 @@
-import { SessionManager } from "../Session/SessionManager";
-import { phoneToJid, createDelay } from "../Utils";
-import { SendMessageTypes, SendMediaTypes, SendTypingTypes, SendPollTypes } from "../Types/send";
+import { SessionManager } from "../session/SessionManager";
+import { phoneToJid } from "../shared/utils/phone-to-jid";
+import { SendMessageTypes, SendMediaTypes, SendTypingTypes, SendPollTypes } from "./types";
 import mime from "mime";
 
 export class Sender {
-  constructor(private client: SessionManager) {}
+  constructor(private client: SessionManager) { }
 
   async sendText(props: SendMessageTypes & { text: string }) {
     const sock = this.client.getSocket();
@@ -81,11 +81,15 @@ export class Sender {
     return sock.sendMessage(to, pollMsg, { quoted: props.answering });
   }
 
-  async sendTypingIndicator(props: SendTypingTypes) {
+  async startTypingIndicator(props: SendTypingTypes) {
     const sock = this.client.getSocket();
     const to = phoneToJid({ to: props.to, isGroup: props.isGroup });
     await sock.sendPresenceUpdate("composing", to);
-    await createDelay(props.duration);
+  }
+
+  async stopTypingIndicator(props: SendTypingTypes) {
+    const sock = this.client.getSocket();
+    const to = phoneToJid({ to: props.to, isGroup: props.isGroup });
     await sock.sendPresenceUpdate("available", to);
   }
 }

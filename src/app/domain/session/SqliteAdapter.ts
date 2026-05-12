@@ -1,21 +1,21 @@
 import { Database, open } from "sqlite";
-import { Adapter } from "./Adapter";
 import sqlite3 from "sqlite3";
 import fs from "fs/promises";
 import path from "path";
 
 type SQLiteAdapterConstructorProps = {
   databasePath?: string;
+  sessionId: string;
 };
 
-const SINGLE_SESSION_ID = "single-session";
-
-export class SQLiteAdapter implements Adapter {
+export class SQLiteAdapter {
   private database: Database<sqlite3.Database, sqlite3.Statement> | null = null;
   private databasePath: string;
+  private sessionId: string;
 
-  constructor(props?: SQLiteAdapterConstructorProps) {
-    this.databasePath = props?.databasePath || "./wa_credentials/database.db";
+  constructor(props: SQLiteAdapterConstructorProps) {
+    this.databasePath = props.databasePath || "./wa_credentials/database.db";
+    this.sessionId = props.sessionId;
   }
 
   private async init() {
@@ -37,7 +37,6 @@ export class SQLiteAdapter implements Adapter {
             CREATE TABLE IF NOT EXISTS auth_store (
             id TEXT,
             session_id TEXT,
-            category TEXT,
             value TEXT,
             PRIMARY KEY (id, session_id)
             )
@@ -45,52 +44,51 @@ export class SQLiteAdapter implements Adapter {
     }
   }
 
-  async readData(key: string): Promise<string | null> {
+  async read(key: string): Promise<string | null> {
     await this.init();
     if (!this.database) return null;
 
     const row = await this.database.get(
       `SELECT value FROM auth_store WHERE id = ? AND session_id = ?`,
       key,
-      SINGLE_SESSION_ID
+      this.sessionId
     );
     return row ? row.value : null;
   }
 
-  async writeData(key: string, category: string, data: string): Promise<void> {
+  async write(key: string, data: string): Promise<void> {
     await this.init();
     if (!this.database) return;
 
     await this.database.run(
       `
-      INSERT OR REPLACE INTO auth_store (id, session_id, category, value)
-      VALUES (?, ?, ?, ?)
+      INSERT OR REPLACE INTO auth_store (id, session_id, value)
+      VALUES (?, ?, ?)
       `,
       key,
-      SINGLE_SESSION_ID,
-      category,
+      this.sessionId,
       data
     );
   }
 
-  async deleteData(key: string): Promise<void> {
+  async delete(key: string): Promise<void> {
     await this.init();
     if (!this.database) return;
 
     await this.database.run(
       `DELETE FROM auth_store WHERE id = ? AND session_id = ?`,
       key,
-      SINGLE_SESSION_ID
+      this.sessionId
     );
   }
 
-  async clearData(): Promise<void> {
+  async clear(): Promise<void> {
     await this.init();
     if (!this.database) return;
 
     await this.database.run(
       `DELETE FROM auth_store WHERE session_id = ?`,
-      SINGLE_SESSION_ID
+      this.sessionId
     );
   }
 

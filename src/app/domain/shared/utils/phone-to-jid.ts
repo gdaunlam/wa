@@ -1,5 +1,3 @@
-import { WhatsappError } from "../Error";
-
 export const phoneToJid = ({
   to,
   isGroup = false,
@@ -7,7 +5,7 @@ export const phoneToJid = ({
   to: string | number;
   isGroup?: boolean;
 }): string => {
-  if (!to) throw new WhatsappError('parameter "to" is required');
+  if (!to) throw new Error('parameter "to" is required');
   let number = to.toString().replace(/\s|\+/g, "");
 
   if (number.includes("@")) {

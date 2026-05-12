@@ -1,7 +1,10 @@
-import { SessionManager } from "../Session/SessionManager";
-import { phoneToJid } from "../Utils";
-import { SendMessageTypes, SendReadTypes } from "../Types/send";
-import { GetProfileInfoProps } from "../Types/profile";
+import { SessionManager } from "../session/SessionManager";
+import { SendMessageTypes, SendReadTypes } from "../send/types";
+import { phoneToJid } from "../shared/utils/phone-to-jid";
+
+export type GetProfileInfoProps = {
+  target: string;
+};
 
 export class ProfileService {
   constructor(private client: SessionManager) {}
