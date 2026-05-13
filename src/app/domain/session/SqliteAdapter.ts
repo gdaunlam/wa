@@ -105,4 +105,15 @@ export class SQLiteAdapter {
       }[]
     ).map((row) => row.session_id);
   }
+
+  async close(): Promise<void> {
+    if (!this.database) return;
+    try {
+      await this.database.exec("PRAGMA wal_checkpoint(PASSIVE);");
+      await this.database.close();
+    } catch (error) {
+      console.error("Error closing database:", error);
+    }
+    this.database = null;
+  }
 }

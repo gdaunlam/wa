@@ -1,6 +1,7 @@
 import makeWASocket, {
   Browsers,
   BufferJSON,
+  DisconnectReason,
   fetchLatestBaileysVersion,
   initAuthCreds,
   proto,
@@ -22,7 +23,7 @@ export class SessionManager {
   private callbacks: SessionManagerCallbacks = {};
   private options: StartSessionQRParams | StartSessionWithPairingCodeParams = {};
   private authCreds: AuthenticationCreds = initAuthCreds();
-
+  
   constructor(private adapter: SQLiteAdapter, private saver?: Saver) { }
 
   private async getAuthenticationState(): Promise<AuthenticationState> {
@@ -95,16 +96,17 @@ export class SessionManager {
     } catch (error) {
       console.error("Error at clear data: ", error);
     }
-
-    this.sock.end(undefined);
-    this.sock = null;
   }
 
-  async restart(): Promise<void> {
-    if (this.sock) {
-      this.sock.end(undefined);
+  private async end(): Promise<void> {
+    if (!this.sock) return;
+    const sock = this.sock;
+    this.sock = null;
+    try {
+      sock.end(undefined);
+    } catch (error) {
+      console.error("Error ending socket:", error);
     }
-    await this.start();
   }
 
   getSocket(): WASocket {
@@ -173,16 +175,16 @@ export class SessionManager {
       const error = lastDisconnect?.error;
       const errorIsBoom = error && typeof error === 'object' && 'output' in error;
       const statusCode = errorIsBoom ? error.output?.statusCode : undefined;
-      const errorMessage = errorIsBoom ? error.output?.payload?.message : undefined;
 
-      if (statusCode === 515) {
-        console.log("Login reconnecting (515: restartRequired)...");
-      } else {
-        console.error(`Error at disconnect: ${errorMessage} (code: ${statusCode})`);
+      if (statusCode === DisconnectReason.loggedOut) {
+        console.log("Session logged out. Destroying credentials.");
         await this.logout();
         this.callbacks.onDisconnected?.();
+      } else {
+        console.log(`Connection closed (code: ${statusCode}). Auto-reconnecting...`);
+        await this.end();
+        await this.start();
       }
-      this.restart()
     }
 
     if (connection === "open") {
