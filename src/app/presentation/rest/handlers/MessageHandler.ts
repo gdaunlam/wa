@@ -143,3 +143,21 @@ export async function stopTypingHandler(req: Request, res: Response) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' });
   }
 }
+
+export async function sendButtonsHandler(req: Request, res: Response) {
+  const { to, text, header, footer, buttons, isGroup } = req.body as {
+    to: string;
+    text: string;
+    header?: string;
+    footer?: string;
+    buttons: readonly { id: string; text: string }[];
+    isGroup?: boolean;
+  };
+
+  try {
+    const result = await res.locals.deps.sender.sendButtons({ to, text, header, footer, buttons, isGroup });
+    res.json({ success: true, messageId: result?.key?.id });
+  } catch (err: unknown) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' });
+  }
+}

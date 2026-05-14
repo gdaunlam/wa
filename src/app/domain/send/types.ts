@@ -26,3 +26,13 @@ export interface SendPollTypes extends SendMessageTypes {
     selectableCount?: number;
   };
 }
+
+export interface SendButtonTypes extends SendMessageTypes {
+  title?: string;
+  footer?: string;
+  buttonText: string;
+  buttons: {
+    title: string;
+    id: string;
+  }[];
+}

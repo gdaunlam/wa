@@ -7,6 +7,7 @@ import {
   sendAudioHandler,
   sendStickerHandler,
   sendPollHandler,
+  sendButtonsHandler,
   startTypingHandler,
   stopTypingHandler,
 } from './handlers/MessageHandler';
@@ -28,8 +29,6 @@ export function setupRest(deps: WhatsAppDeps): Express {
 
   app.use((req: Request, _res: Response, next: NextFunction) => {
     console.log(`[${new Date().toISOString()}] INCOMING: ${req.method} ${req.url}`);
-    console.log(`[${new Date().toISOString()}] Headers:`, req.headers);
-    console.log(`[${new Date().toISOString()}] Body:`, req.body);
     next();
   });
 
@@ -40,6 +39,7 @@ export function setupRest(deps: WhatsAppDeps): Express {
   app.post('/api/send/audio', sendAudioHandler);
   app.post('/api/send/sticker', sendStickerHandler);
   app.post('/api/send/poll', sendPollHandler);
+  app.post('/api/send/buttons', sendButtonsHandler);
   app.post('/api/presence/typing/start', startTypingHandler);
   app.post('/api/presence/typing/stop', stopTypingHandler);
 

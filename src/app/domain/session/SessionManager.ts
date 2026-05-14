@@ -77,6 +77,22 @@ export class SessionManager {
       logger: pino({ level: "silent" }),
       markOnlineOnConnect: false,
       browser: Browsers.ubuntu("Chrome"),
+      patchMessageBeforeSending: (msg) => {
+        if (msg.buttonsMessage || msg.listMessage) {
+          return {
+            viewOnceMessage: {
+              message: {
+                messageContextInfo: {
+                  deviceListMetadataVersion: 2,
+                  deviceListMetadata: {}
+                },
+                ...msg,
+              },
+            },
+          };
+        }
+        return msg;
+      },
     });
 
     this.sock.ev.process(async (events: any) => {

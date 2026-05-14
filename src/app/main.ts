@@ -18,7 +18,7 @@ async function main() {
 
   const client = new SessionManager(
     adapter,
-    new Saver(SAVES_PATH)
+    false ? new Saver(SAVES_PATH) : undefined
   );
 
   client.setCallbacks({
