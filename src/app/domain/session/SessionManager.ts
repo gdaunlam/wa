@@ -182,9 +182,9 @@ export class SessionManager {
         this.callbacks.onDisconnected?.();
       } else {
         console.log(`Connection closed (code: ${statusCode}). Auto-reconnecting...`);
-        await this.end();
-        await this.start();
       }
+      await this.end();
+      await this.start();
     }
 
     if (connection === "open") {

@@ -26,7 +26,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"to\": \"5491112345678\",\n    \"text\": \"Hello from WhatsApp API!\",\n    \"isGroup\": false\n}"
+							"raw": "{\n    \"to\": \"5491150148177\",\n    \"text\": \"Hello from WhatsApp API!\",\n    \"isGroup\": false\n}"
 						},
 						"url": {
 							"raw": "{{wapiBaseUrl}}/api/send/text",
@@ -49,7 +49,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"to\": \"5491112345678\",\n    \"media\": \"https://example.com/image.jpg\",\n    \"text\": \"Check this out!\",\n    \"isGroup\": false\n}"
+							"raw": "{\n    \"to\": \"5491150148177\",\n    \"media\": \"https://example.com/image.jpg\",\n    \"text\": \"Check this out!\",\n    \"isGroup\": false\n}"
 						},
 						"url": {
 							"raw": "{{wapiBaseUrl}}/api/send/image",
@@ -72,7 +72,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"to\": \"5491112345678\",\n    \"media\": \"https://example.com/video.mp4\",\n    \"text\": \"Video caption\",\n    \"isGroup\": false\n}"
+							"raw": "{\n    \"to\": \"5491150148177\",\n    \"media\": \"https://example.com/video.mp4\",\n    \"text\": \"Video caption\",\n    \"isGroup\": false\n}"
 						},
 						"url": {
 							"raw": "{{wapiBaseUrl}}/api/send/video",
@@ -95,7 +95,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"to\": \"5491112345678\",\n    \"media\": \"https://example.com/document.pdf\",\n    \"filename\": \"document.pdf\",\n    \"text\": \"Here is the document\",\n    \"isGroup\": false\n}"
+							"raw": "{\n    \"to\": \"5491150148177\",\n    \"media\": \"https://example.com/document.pdf\",\n    \"filename\": \"document.pdf\",\n    \"text\": \"Here is the document\",\n    \"isGroup\": false\n}"
 						},
 						"url": {
 							"raw": "{{wapiBaseUrl}}/api/send/document",
@@ -118,7 +118,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"to\": \"5491112345678\",\n    \"media\": \"https://example.com/audio.mp3\",\n    \"asVoiceNote\": false,\n    \"isGroup\": false\n}"
+							"raw": "{\n    \"to\": \"5491150148177\",\n    \"media\": \"https://example.com/audio.mp3\",\n    \"asVoiceNote\": false,\n    \"isGroup\": false\n}"
 						},
 						"url": {
 							"raw": "{{wapiBaseUrl}}/api/send/audio",
@@ -141,7 +141,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"to\": \"5491112345678\",\n    \"media\": \"https://example.com/sticker.webp\",\n    \"isGroup\": false\n}"
+							"raw": "{\n    \"to\": \"5491150148177\",\n    \"media\": \"https://example.com/sticker.webp\",\n    \"isGroup\": false\n}"
 						},
 						"url": {
 							"raw": "{{wapiBaseUrl}}/api/send/sticker",
@@ -164,7 +164,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"to\": \"5491112345678\",\n    \"name\": \"What is your favorite color?\",\n    \"values\": [\"Red\", \"Blue\", \"Green\"],\n    \"selectableCount\": 1,\n    \"isGroup\": false\n}"
+							"raw": "{\n    \"to\": \"5491150148177\",\n    \"name\": \"What is your favorite color?\",\n    \"values\": [\"Red\", \"Blue\", \"Green\"],\n    \"selectableCount\": 1,\n    \"isGroup\": false\n}"
 						},
 						"url": {
 							"raw": "{{wapiBaseUrl}}/api/send/poll",
@@ -192,7 +192,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"to\": \"5491112345678\",\n    \"isGroup\": false\n}"
+							"raw": "{\n    \"to\": \"5491150148177\",\n    \"isGroup\": false\n}"
 						},
 						"url": {
 							"raw": "{{wapiBaseUrl}}/api/presence/typing/start",
@@ -215,7 +215,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"to\": \"5491112345678\",\n    \"isGroup\": false\n}"
+							"raw": "{\n    \"to\": \"5491150148177\",\n    \"isGroup\": false\n}"
 						},
 						"url": {
 							"raw": "{{wapiBaseUrl}}/api/presence/typing/stop",
